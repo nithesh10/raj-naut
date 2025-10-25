@@ -86,8 +86,11 @@ def run_backtest(
     try:
         generate_hourly_tearsheet(paths.equity_curve, tearsheet_path, title=f"{strategy_class.__name__} - {data_cfg.symbol} {data_cfg.interval}")
         ts_out = tearsheet_path
-    except Exception:
+    except Exception as e:
+        print("Error generating tearsheet")
+        print(e)
         ts_out = None
+        pass
 
     return RunResult(
         artifact_dir=run_dir,

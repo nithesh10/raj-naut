@@ -5,6 +5,8 @@ from pathlib import Path
 import os
 import sys
 
+from strategies.ut_bot_alerts import UTBotAlertsConfig, UTBotAlertsStrategy
+
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 if str(SRC) not in sys.path:
@@ -23,11 +25,19 @@ def main() -> None:
         end_date="2024-06-01",
         limit=1000,
     )
-    strategy_config = SMACrossConfig(
-        instrument_id=f"{data_config.symbol}.BINANCE",
-        bar_type=data_config.to_nautilus_bar_type(),
-        fast_period=10,
-        slow_period=30,
+    # strategy_config = SMACrossConfig(
+    #     instrument_id=f"{data_config.symbol}.BINANCE",
+    #     bar_type=data_config.to_nautilus_bar_type(),
+    #     fast_period=10,
+    #     slow_period=30,
+    #     trade_size=Decimal("0.1"),
+    # )
+    strategy_config = UTBotAlertsConfig(
+        instrument_id="BTCUSDT.BINANCE",
+        bar_type="BTCUSDT.BINANCE-1-HOUR-LAST-EXTERNAL",
+        key_value=1.0,
+        atr_period=10,
+        use_heikin_ashi=False,
         trade_size=Decimal("0.1"),
     )
     backtest_config = BacktestConfig(
@@ -45,7 +55,7 @@ def main() -> None:
         strategy_cfg=strategy_config,
         backtest_cfg=backtest_config,
         output_base=ROOT / "artifacts",
-        strategy_class=SMACrossoverStrategy,
+        strategy_class=UTBotAlertsStrategy,
     )
     print("Artifacts:", result.artifact_dir)
     if result.tearsheet_html:
