@@ -67,13 +67,7 @@ class UTBotAlertsStrategy(Strategy):
 
     def on_bar(self, bar: Bar) -> None:
         print(bar)
-        active_orders = self.cache.orders_open(instrument_id=self.instrument_id)
-        if active_orders:
-            self.log.info(f"Active orders: {active_orders}")
         
-        open_positions = self.cache.positions_open(instrument_id=self.instrument_id)
-        if open_positions:
-            self.log.info(f"Open positions: {open_positions}")
 
         # Update ATR
         self.atr.handle_bar(bar)
@@ -118,11 +112,19 @@ class UTBotAlertsStrategy(Strategy):
         sell = (src_now < stop_now) and below
 
         if buy:
+            print("buy signal triggered")
             self._enter_long()
         elif sell:
+            print("short signal triggered")
             # No short entries in supplied Pine; only exit/flip
             self._exit_all()
-
+        active_orders = self.cache.orders_open(instrument_id=self.instrument_id)
+        if active_orders:
+            self.log.info(f"Active orders: {active_orders}")
+        
+        open_positions = self.cache.positions_open(instrument_id=self.instrument_id)
+        if open_positions:
+            self.log.info(f"Open positions: {open_positions}")
         # Persist series state
         self._update_prev(src_now, stop_now)
 

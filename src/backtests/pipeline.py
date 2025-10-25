@@ -13,6 +13,7 @@ from data.instruments import create_instrument
 from data.bars import convert_to_bars
 from backtests.engine import setup_engine
 from reports.exporter import export_reports
+from reports.interactive_report import generate_interactive_report
 from reports.quantstats_report import generate_hourly_tearsheet
 from utils.io import new_run_dir
 
@@ -25,7 +26,9 @@ class RunResult:
     fills_csv: Path
     positions_csv: Path
     equity_csv: Path
+    bars_csv: Path
     tearsheet_html: Path | None
+    interactive_html: Path | None
 
 
 def run_backtest(
@@ -75,6 +78,10 @@ def run_backtest(
         interval=data_cfg.interval,
         strategy_name=strategy_class.__name__,
     )
+
+    # Export the exact bars dataset used for the backtest
+    bars_csv_path = run_dir / "bars.csv"
+    df[["timestamp", "open", "high", "low", "close", "volume"]].to_csv(bars_csv_path, index=False)
     paths = export_reports(
         trader=eng.trader,
         venue=InstrumentId.from_str(strategy_cfg.instrument_id).venue,
@@ -92,6 +99,17 @@ def run_backtest(
         ts_out = None
         pass
 
+    # Interactive report (candles, trades, equity + metrics)
+    try:
+        interactive_path = generate_interactive_report(
+            run_dir=run_dir,
+            title=f"{strategy_class.__name__} - {data_cfg.symbol} {data_cfg.interval}",
+        )
+    except Exception as e:
+        print("Error generating interactive report")
+        print(e)
+        interactive_path = None
+
     return RunResult(
         artifact_dir=run_dir,
         account_csv=paths.account,
@@ -99,7 +117,9 @@ def run_backtest(
         fills_csv=paths.fills,
         positions_csv=paths.positions,
         equity_csv=paths.equity_curve,
+        bars_csv=bars_csv_path,
         tearsheet_html=ts_out,
+        interactive_html=interactive_path,
     )
 
 

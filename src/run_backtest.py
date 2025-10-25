@@ -21,9 +21,9 @@ def main() -> None:
     data_config = BinanceDataConfig(
         symbol="BTCUSDT",
         interval="1h",
-        start_date="2024-01-01",
-        end_date="2024-06-01",
-        limit=1000,
+        start_date="2018-01-01",
+        end_date="2025-10-24",
+        limit=10000,
     )
     # strategy_config = SMACrossConfig(
     #     instrument_id=f"{data_config.symbol}.BINANCE",
