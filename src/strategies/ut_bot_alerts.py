@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from decimal import Decimal
+import json
 
+from nautilus_trader.common.enums import LogColor
 from nautilus_trader.config import StrategyConfig
 from nautilus_trader.indicators.volatility import AverageTrueRange
 from nautilus_trader.indicators.averages import MovingAverageType
@@ -64,6 +66,15 @@ class UTBotAlertsStrategy(Strategy):
         self.subscribe_bars(self.bar_type)
 
     def on_bar(self, bar: Bar) -> None:
+        print(bar)
+        active_orders = self.cache.orders_open(instrument_id=self.instrument_id)
+        if active_orders:
+            self.log.info(f"Active orders: {active_orders}")
+        
+        open_positions = self.cache.positions_open(instrument_id=self.instrument_id)
+        if open_positions:
+            self.log.info(f"Open positions: {open_positions}")
+
         # Update ATR
         self.atr.handle_bar(bar)
         if not self.atr.initialized:
@@ -114,6 +125,8 @@ class UTBotAlertsStrategy(Strategy):
 
         # Persist series state
         self._update_prev(src_now, stop_now)
+
+
 
     def _calc_src(self, bar: Bar) -> float:
         if self.use_heikin_ashi:
