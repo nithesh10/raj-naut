@@ -19,7 +19,7 @@ class UTBotAlertsConfig(StrategyConfig, frozen=True, kw_only=True):  # type: ign
     key_value: float = 1.0           # Pine `a` (sensitivity)
     atr_period: int = 10             # Pine `c` (ATR Period)
     use_heikin_ashi: bool = False    # Pine `h` (use HA close as src)
-    trade_size: Decimal | str = Decimal("0.1")
+    trade_size: Decimal = Decimal("0.1")
 
 
 class UTBotAlertsStrategy(Strategy):
@@ -41,9 +41,7 @@ class UTBotAlertsStrategy(Strategy):
         from nautilus_trader.model.data import BarType
 
         self.bar_type = BarType.from_str(config.bar_type)
-        self.trade_size = (
-            config.trade_size if isinstance(config.trade_size, Decimal) else Decimal(str(config.trade_size))
-        )
+        self.trade_size = config.trade_size
 
         # Pine: xATR = atr(c) with Wilder smoothing
         self.atr = AverageTrueRange(config.atr_period, ma_type=MovingAverageType.WILDER, use_previous=True)
