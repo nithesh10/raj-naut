@@ -34,12 +34,19 @@ def main() -> None:
     #     trade_size=Decimal("0.1"),
     # )
     strategy_config = UTBotAlertsConfig(
-        instrument_id="BTCUSDT.BINANCE",
-        bar_type="BTCUSDT.BINANCE-15-MINUTE-LAST-EXTERNAL",
-        key_value=1.0,
-        atr_period=10,
-        use_heikin_ashi=False,
-    )
+            instrument_id="BTCUSDT.BINANCE",
+            bar_type="BTCUSDT.BINANCE-15-MINUTE-LAST-EXTERNAL",
+            strategy_variant="combined",
+            trade_direction="both",
+            use_ut=True,
+            use_bxtrender=True,
+            use_overbought_oversold=True,
+            combine_min_signals=3,
+            risk_percent=0.1,
+            take_profit_rr=2.0,
+            export_signals=True,
+            export_dir="artifacts/signals",
+            )
     backtest_config = BacktestConfig(
         starting_balance=100_000.0,
         base_currency="USDT",
